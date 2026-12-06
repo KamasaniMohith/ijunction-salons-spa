@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2e9">
+  <meta name="description" content="I Junction Salons & Spa — a more beautiful experience is on its way.">
+  <title>I Junction Salons &amp; Spa | Coming Soon</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ivory: #f6f2e9;
+      --ink: #29261f;
+      --muted: #716b60;
+      --gold: #a78b59;
+      --line: rgba(167, 139, 89, .38);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      background:
+        radial-gradient(ellipse at 50% 43%, rgba(255, 255, 255, .76), transparent 58%),
+        var(--ivory);
+      color: var(--ink);
+      font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    }
+
+    main {
+      display: grid;
+      place-items: center;
+      padding: 56px 24px 48px;
+      text-align: center;
+    }
+
+    .content {
+      width: min(100%, 680px);
+    }
+
+    .monogram {
+      display: grid;
+      width: 66px;
+      height: 66px;
+      place-items: center;
+      margin: 0 auto 25px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 24px;
+      letter-spacing: .04em;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: clamp(14px, 2vw, 17px);
+      font-weight: 400;
+      letter-spacing: .23em;
+      line-height: 1.8;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      width: 54px;
+      height: 1px;
+      margin: 32px auto;
+      background: var(--gold);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 8vw, 76px);
+      font-weight: 400;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+
+    .message {
+      max-width: 430px;
+      margin: 22px auto 0;
+      color: var(--muted);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.8;
+    }
+
+    footer {
+      padding: 22px 16px;
+      border-top: 1px solid rgba(167, 139, 89, .18);
+      color: var(--muted);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 12px;
+      letter-spacing: .04em;
+      text-align: center;
+    }
+
+    footer a {
+      color: inherit;
+      text-decoration-color: var(--line);
+      text-underline-offset: 3px;
+      transition: color .2s ease;
+    }
+
+    footer a:hover,
+    footer a:focus-visible {
+      color: var(--gold);
+    }
+
+    @media (max-width: 480px) {
+      main {
+        padding: 40px 22px;
+      }
+
+      .monogram {
+        width: 58px;
+        height: 58px;
+        margin-bottom: 20px;
+      }
+
+      .brand {
+        letter-spacing: .16em;
+      }
+
+      .divider {
+        margin: 26px auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="content">
+      <div class="monogram" aria-hidden="true">IJ</div>
+      <p class="brand">I Junction Salons &amp; Spa</p>
+      <div class="divider" aria-hidden="true"></div>
+      <h1>Website<br>Coming Soon</h1>
+      <p class="message">A beautiful new experience is on its way. We can’t wait to welcome you.</p>
+    </div>
+  </main>
+  <footer>
+    Website by <a href="https://www.serio.social" target="_blank" rel="noopener noreferrer">Serio Social</a>
+  </footer>
+</body>
+</html>
