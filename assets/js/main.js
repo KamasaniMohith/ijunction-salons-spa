@@ -11,7 +11,7 @@ function setMobileMenu(open) {
 }
 
 primaryNav.classList.add("is-enhanced");
-menuToggle.hidden = false;
+menuToggle.classList.add("is-enhanced");
 setMobileMenu(false);
 
 menuToggle.addEventListener("click", () => setMobileMenu(primaryNav.hidden));
@@ -63,14 +63,14 @@ new ResizeObserver(updateHeaderHeight).observe(header);
 window.addEventListener("scroll", scheduleNavigationUpdate, { passive: true });
 window.addEventListener("resize", scheduleNavigationUpdate);
 window.addEventListener("hashchange", scheduleNavigationUpdate);
-updateHeaderHeight();
 
 const serviceRows = [...document.querySelectorAll("[data-service-category]")];
 const filters = document.querySelector(".filters");
-const filterButtons = [...filters.querySelectorAll("button")];
+const filterButtons = filters ? [...filters.querySelectorAll("button")] : [];
 const filterStatus = document.querySelector("#filter-status");
 
 function filterServices(category) {
+  if (!filters) return;
   let visibleCount = 0;
   for (const row of serviceRows) {
     row.hidden = category !== "all" && row.dataset.serviceCategory !== category;
@@ -82,24 +82,28 @@ function filterServices(category) {
   }
 
   const activeButton = filters.querySelector('[aria-pressed="true"]');
-  filterStatus.textContent = activeButton.textContent + ": " + visibleCount
-    + (visibleCount === 1 ? " service shown." : " services shown.");
+  if (filterStatus && activeButton) {
+    filterStatus.textContent = activeButton.textContent + ": " + visibleCount
+      + (visibleCount === 1 ? " service shown." : " services shown.");
+  }
 
-  if (filters.scrollWidth > filters.clientWidth) {
+  if (activeButton && filters.scrollWidth > filters.clientWidth) {
     const buttonBounds = activeButton.getBoundingClientRect();
     const filterBounds = filters.getBoundingClientRect();
     filters.scrollBy({ left: buttonBounds.left - filterBounds.left - (filterBounds.width - buttonBounds.width) / 2 });
   }
 }
 
-filters.hidden = false;
-filters.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-filter]");
-  if (button) filterServices(button.dataset.filter);
-});
+if (filters) {
+  filters.hidden = false;
+  filters.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-filter]");
+    if (button) filterServices(button.dataset.filter);
+  });
 
-for (const link of document.querySelectorAll("[data-category-link]")) {
-  link.addEventListener("click", () => filterServices(link.dataset.categoryLink));
+  for (const link of document.querySelectorAll("[data-category-link]")) {
+    link.addEventListener("click", () => filterServices(link.dataset.categoryLink));
+  }
 }
 
 document.addEventListener("click", (event) => {
@@ -116,119 +120,123 @@ document.addEventListener("click", (event) => {
 });
 
 const appointment = document.querySelector("#appointment-form");
-const customerName = appointment.elements.customerName;
-const phone = appointment.elements.customerPhone;
-const service = appointment.elements.service;
-const preferredDate = appointment.elements.date;
-const preferredTime = appointment.elements.time;
-const notes = appointment.elements.notes;
-const preview = document.querySelector("#message-preview");
-const messageText = document.querySelector("#message-text");
-const continueLink = document.querySelector("#continue-whatsapp");
-const whatsappUrl = document.querySelector(".quick-actions a[href^='https://wa.me/']").href;
+if (appointment) {
+  const customerName = appointment.elements.customerName;
+  const phone = appointment.elements.customerPhone;
+  const service = appointment.elements.service;
+  const preferredDate = appointment.elements.date;
+  const preferredTime = appointment.elements.time;
+  const notes = appointment.elements.notes;
+  const preview = document.querySelector("#message-preview");
+  const messageText = document.querySelector("#message-text");
+  const continueLink = document.querySelector("#continue-whatsapp");
+  const whatsappUrl = document.querySelector(".quick-actions a[href^='https://wa.me/']").href;
 
-for (const row of serviceRows) {
-  const serviceName = row.querySelector("h3").textContent;
-  service.add(new Option(serviceName, serviceName));
-  row.querySelector("a").addEventListener("click", () => {
-    if (service.value !== serviceName) {
-      service.value = serviceName;
-      clearPreview();
-    }
+  for (const row of serviceRows) {
+    const serviceName = row.querySelector("h3").textContent;
+    service.add(new Option(serviceName, serviceName));
+    row.querySelector("a").addEventListener("click", () => {
+      if (service.value !== serviceName) {
+        service.value = serviceName;
+        clearPreview();
+      }
+    });
+  }
+
+  const salonClock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
   });
+
+  const dateFormat = new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "full",
+    timeZone: "UTC"
+  });
+
+  function refreshDateMinimum() {
+    const { year, month, day, hour, minute } = Object.fromEntries(
+      salonClock.formatToParts().map(({ type, value }) => [type, value])
+    );
+
+    preferredDate.min = year + "-" + month + "-" + day;
+    return hour + ":" + minute;
+  }
+
+  function clearPreview() {
+    preview.hidden = true;
+    messageText.textContent = "";
+    continueLink.removeAttribute("href");
+  }
+
+  refreshDateMinimum();
+  preferredDate.addEventListener("focus", refreshDateMinimum);
+  appointment.addEventListener("input", (event) => {
+    event.target.setCustomValidity("");
+    if (event.target === preferredDate) preferredTime.setCustomValidity("");
+    clearPreview();
+  });
+
+  appointment.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearPreview();
+
+    const currentTime = refreshDateMinimum();
+    const nameValue = customerName.value.trim();
+    const phoneValue = phone.value.trim();
+    const phoneDigits = phoneValue.replace(/\D/g, "").length;
+
+    customerName.setCustomValidity(nameValue ? "" : "Enter your name.");
+    phone.setCustomValidity(
+      /^\+?[\d\s().-]+$/.test(phoneValue) && phoneDigits >= 7 && phoneDigits <= 15
+        ? ""
+        : "Enter a phone number with 7 to 15 digits."
+    );
+
+    preferredTime.setCustomValidity(
+      preferredDate.value === preferredDate.min && preferredTime.value && preferredTime.value <= currentTime
+        ? "Choose a later time today in Bengaluru."
+        : ""
+    );
+
+    if (!appointment.reportValidity()) return;
+
+    const [hour, minute] = preferredTime.value.split(":");
+    const timeLabel = (Number(hour) % 12 || 12) + ":" + minute + (Number(hour) >= 12 ? " PM" : " AM");
+    const message = [
+      "Hello I Junction Salons & Spa, I’d like to enquire about an appointment.",
+      "",
+      "Name: " + nameValue,
+      "Phone: " + phoneValue,
+      "Service: " + service.value,
+      "Preferred date: " + dateFormat.format(preferredDate.valueAsDate),
+      "Preferred time: " + timeLabel + " (Bengaluru time)"
+    ];
+
+    if (notes.value.trim()) message.push("Notes: " + notes.value.trim());
+    message.push("", "Please let me know if this time is available. Thank you.");
+
+    messageText.textContent = message.join("\n");
+    continueLink.href = whatsappUrl + "?text=" + encodeURIComponent(messageText.textContent);
+    preview.hidden = false;
+    const previewTitle = document.querySelector("#message-title");
+    previewTitle.focus({ preventScroll: true });
+    previewTitle.scrollIntoView({ block: "nearest" });
+    appointment.dispatchEvent(new Event("appointment:preview"));
+  });
+
+  appointment.noValidate = true;
+  document.querySelector("#appointment-fields").disabled = false;
 }
-
-const salonClock = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Kolkata",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23"
-});
-
-const dateFormat = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "full",
-  timeZone: "UTC"
-});
-
-function refreshDateMinimum() {
-  const { year, month, day, hour, minute } = Object.fromEntries(
-    salonClock.formatToParts().map(({ type, value }) => [type, value])
-  );
-
-  preferredDate.min = year + "-" + month + "-" + day;
-  return hour + ":" + minute;
-}
-
-function clearPreview() {
-  preview.hidden = true;
-  messageText.textContent = "";
-  continueLink.removeAttribute("href");
-}
-
-refreshDateMinimum();
-preferredDate.addEventListener("focus", refreshDateMinimum);
-appointment.addEventListener("input", (event) => {
-  event.target.setCustomValidity("");
-  if (event.target === preferredDate) preferredTime.setCustomValidity("");
-  clearPreview();
-});
-
-appointment.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearPreview();
-
-  const currentTime = refreshDateMinimum();
-  const nameValue = customerName.value.trim();
-  const phoneValue = phone.value.trim();
-  const phoneDigits = phoneValue.replace(/\D/g, "").length;
-
-  customerName.setCustomValidity(nameValue ? "" : "Enter your name.");
-  phone.setCustomValidity(
-    /^\+?[\d\s().-]+$/.test(phoneValue) && phoneDigits >= 7 && phoneDigits <= 15
-      ? ""
-      : "Enter a phone number with 7 to 15 digits."
-  );
-
-  preferredTime.setCustomValidity(
-    preferredDate.value === preferredDate.min && preferredTime.value && preferredTime.value <= currentTime
-      ? "Choose a later time today in Bengaluru."
-      : ""
-  );
-
-  if (!appointment.reportValidity()) return;
-
-  const [hour, minute] = preferredTime.value.split(":");
-  const timeLabel = (Number(hour) % 12 || 12) + ":" + minute + (Number(hour) >= 12 ? " PM" : " AM");
-  const message = [
-    "Hello I Junction Salons & Spa, I’d like to enquire about an appointment.",
-    "",
-    "Name: " + nameValue,
-    "Phone: " + phoneValue,
-    "Service: " + service.value,
-    "Preferred date: " + dateFormat.format(preferredDate.valueAsDate),
-    "Preferred time: " + timeLabel + " (Bengaluru time)"
-  ];
-
-  if (notes.value.trim()) message.push("Notes: " + notes.value.trim());
-  message.push("", "Please let me know if this time is available. Thank you.");
-
-  messageText.textContent = message.join("\n");
-  continueLink.href = whatsappUrl + "?text=" + encodeURIComponent(messageText.textContent);
-  preview.hidden = false;
-  const previewTitle = document.querySelector("#message-title");
-  previewTitle.focus({ preventScroll: true });
-  previewTitle.scrollIntoView({ block: "nearest" });
-});
-
-appointment.noValidate = true;
-document.querySelector("#appointment-fields").disabled = false;
 
 // Gallery originals stay in the HTML so touch scrolling and photo links work without JavaScript.
 function initGallery() {
   const gallery = document.querySelector("#gallery");
+  if (!gallery) return;
   const strip = gallery.querySelector(".gallery-strip");
   const track = gallery.querySelector(".gallery-track");
   const photos = [...track.querySelectorAll("a.photo-frame")];
@@ -379,20 +387,24 @@ function initGallery() {
   strip.addEventListener("pointerdown", pauseForInteraction);
   strip.addEventListener("wheel", pauseForInteraction, { passive: true });
   controls.hidden = false;
-  updateLayout();
+  window.requestAnimationFrame(updateLayout);
 }
 
 initGallery();
 
 const mapToggle = document.querySelector(".map-toggle");
 const salonMap = document.querySelector("#salon-map");
-mapToggle.hidden = false;
-mapToggle.addEventListener("click", () => {
-  const enabled = mapToggle.getAttribute("aria-pressed") !== "true";
-  mapToggle.setAttribute("aria-pressed", String(enabled));
-  salonMap.classList.toggle("is-interactive", enabled);
-  salonMap.tabIndex = enabled ? 0 : -1;
-});
+if (mapToggle && salonMap) {
+  mapToggle.hidden = false;
+  mapToggle.addEventListener("click", () => {
+    const enabled = mapToggle.getAttribute("aria-pressed") !== "true";
+    mapToggle.setAttribute("aria-pressed", String(enabled));
+    salonMap.classList.toggle("is-interactive", enabled);
+    salonMap.tabIndex = enabled ? 0 : -1;
+  });
+}
 
 const footerYear = document.querySelector("#footer-year");
-footerYear.textContent = footerYear.dateTime = String(new Date().getFullYear());
+if (footerYear) {
+  footerYear.textContent = footerYear.dateTime = String(new Date().getFullYear());
+}

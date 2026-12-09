@@ -4,11 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F6F2E9">
-  <meta name="description" content="Explore hair, beauty, grooming, massage and spa services at I Junction Salons &amp; Spa, and find out how to enquire about an appointment.">
-  <title>I Junction Salons &amp; Spa | Hair, Beauty &amp; Wellness</title>
-  <link rel="icon" href="assets/images/ij-monogram.svg" type="image/svg+xml">
+  <meta name="description" content="I Junction Salon and Spa, also known as I Junction Saloon and Spa, is in Global Village, Bengaluru (Bangalore). Explore hair, beauty, grooming and wellness services.">
+  <title>I Junction Salons &amp; Spa | Salon in Global Village, Bengaluru</title>
+  <link rel="canonical" href="https://www.ijunctionsalonandspa.com/">
+  <meta property="og:title" content="I Junction Salons &amp; Spa | Salon in Global Village, Bengaluru">
+  <meta property="og:description" content="I Junction Salon and Spa, also known as I Junction Saloon and Spa, is in Global Village, Bengaluru (Bangalore). Explore hair, beauty, grooming and wellness services.">
+  <meta property="og:url" content="https://www.ijunctionsalonandspa.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="I Junction Salons &amp; Spa">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:image" content="https://www.ijunctionsalonandspa.com/assets/images/salon-share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="Black styling chairs facing tall mirrors inside I Junction Salons &amp; Spa">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="I Junction Salons &amp; Spa | Salon in Global Village, Bengaluru">
+  <meta name="twitter:description" content="I Junction Salon and Spa, also known as I Junction Saloon and Spa, is in Global Village, Bengaluru (Bangalore). Explore hair, beauty, grooming and wellness services.">
+  <meta name="twitter:image" content="https://www.ijunctionsalonandspa.com/assets/images/salon-share.jpg">
+  <meta name="twitter:image:alt" content="Black styling chairs facing tall mirrors inside I Junction Salons &amp; Spa">
+  <link rel="icon" href="/assets/images/ij-monogram.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/images/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/assets/images/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" sizes="180x180">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="preload" as="image" href="assets/images/hero-salon.webp" imagesrcset="assets/images/hero-salon-816.webp 816w, assets/images/hero-salon-1080.webp 1080w, assets/images/hero-salon.webp 1365w" imagesizes="(min-width: 56.25rem) max(61vw, 60rem), 100vw" fetchpriority="high">
   <script src="assets/js/main.js" defer></script>
+  <script type="module" src="assets/js/site-analytics.js" fetchpriority="low"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,14 +55,14 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#home"><span class="monogram" aria-hidden="true">IJ</span><span>I Junction Salons &amp; Spa</span></a>
-      <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Open menu" hidden>
+      <a class="brand" href="#home"><img class="brand-mark" src="/assets/images/ij-monogram.svg" width="48" height="48" alt=""><span>I Junction Salons &amp; Spa</span></a>
+      <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Open menu">
         <span aria-hidden="true"></span><span aria-hidden="true"></span>
       </button>
       <nav id="primary-nav" class="primary-nav" aria-label="Primary">
         <ul>
           <li><a href="#home">Home</a></li>
-          <li><a href="#services">Services</a></li>
+          <li><a href="#services" data-analytics-event="view_services" data-cta-location="header">Services</a></li>
           <li><a href="#about">About</a></li>
           <li><a href="#gallery">Gallery</a></li>
           <li><a href="#contact">Contact</a></li>
@@ -59,10 +81,13 @@
           <p class="hero-intro">Your destination for hair, beauty and relaxation in Global Village, Bengaluru.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#enquiry">Book an Appointment <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
-            <a class="button" href="#services">Explore Services</a>
+            <a class="button" href="#services" data-analytics-event="view_services" data-cta-location="hero">Explore Services</a>
           </div>
           <figure class="hero-photo">
-            <img src="assets/images/hero-salon.webp" width="1365" height="768" alt="Bright salon interior with styling chairs, mirrors and warm lighting" fetchpriority="high" loading="eager" decoding="async">
+            <img src="assets/images/hero-salon.webp"
+              srcset="assets/images/hero-salon-816.webp 816w, assets/images/hero-salon-1080.webp 1080w, assets/images/hero-salon.webp 1365w"
+              sizes="(min-width: 56.25rem) max(61vw, 60rem), 100vw"
+              width="1365" height="768" alt="Bright salon interior with styling chairs, mirrors and warm lighting" fetchpriority="high" loading="eager">
             <figcaption>Illustrative image</figcaption>
           </figure>
         </div>
@@ -71,8 +96,8 @@
           <dl class="details">
             <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-location"/></svg> Location</dt><dd>Global Village, Bengaluru</dd></div>
             <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clock"/></svg> Hours</dt><dd>9 AM – 9 PM, daily</dd></div>
-            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg> Call</dt><dd><a class="text-link" href="tel:+919606180997">+91 96061 80997</a></dd></div>
-            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"/></svg> WhatsApp</dt><dd><a class="text-link" href="https://wa.me/919606180997">+91 96061 80997</a></dd></div>
+            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg> Call</dt><dd><a class="text-link" href="tel:+918073105155" data-analytics-event="click_call" data-cta-location="hero_details">+91 80731 05155</a></dd></div>
+            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"/></svg> WhatsApp</dt><dd><a class="text-link" href="https://wa.me/918073105155" data-analytics-event="click_whatsapp" data-cta-location="hero_details">+91 80731 05155</a></dd></div>
           </dl>
         </aside>
       </div>
@@ -82,45 +107,60 @@
       <div class="wrap">
         <h2 class="section-heading" id="explore-title">Discover Our Services</h2>
         <div class="categories">
-          <a class="category" href="#services" data-category-link="hair">
+          <a class="category" href="#services" data-category-link="hair" data-analytics-event="view_services" data-cta-location="category_card">
             <span class="category-photo">
-              <img src="assets/images/service-hair.webp" alt="Stylist blow-drying a client's long hair with a round brush in a salon" width="1200" height="800" loading="lazy" decoding="async">
+              <img src="assets/images/service-hair.webp"
+                srcset="assets/images/service-hair-360.webp 360w, assets/images/service-hair-600.webp 600w, assets/images/service-hair.webp 1200w"
+                sizes="(min-width: 56.25rem) 14.0625rem, (min-width: 40rem) calc(46vw - 2.7375rem), max(10.3125rem, calc(50vw - clamp(1.125rem, 4vw, 2.5rem) - .4375rem))"
+                alt="Stylist blow-drying a client's long hair with a round brush in a salon" width="1200" height="800" loading="lazy" decoding="async">
               <span class="photo-label" aria-hidden="true">Illustrative image</span>
             </span>
             <h3>Hair Care</h3>
             <p>Hair styling</p>
             <span class="category-action" aria-hidden="true">Explore <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></span>
           </a>
-          <a class="category" href="#services" data-category-link="makeup">
+          <a class="category" href="#services" data-category-link="makeup" data-analytics-event="view_services" data-cta-location="category_card">
             <span class="category-photo">
-              <img src="assets/images/service-makeup.webp" alt="Makeup artist applying lipstick to a client's lips" width="1200" height="800" loading="lazy" decoding="async">
+              <img src="assets/images/service-makeup.webp"
+                srcset="assets/images/service-makeup-360.webp 360w, assets/images/service-makeup-600.webp 600w, assets/images/service-makeup.webp 1200w"
+                sizes="(min-width: 56.25rem) 14.0625rem, (min-width: 40rem) calc(46vw - 2.7375rem), max(10.3125rem, calc(50vw - clamp(1.125rem, 4vw, 2.5rem) - .4375rem))"
+                alt="Makeup artist applying lipstick to a client's lips" width="1200" height="800" loading="lazy" decoding="async">
               <span class="photo-label" aria-hidden="true">Illustrative image</span>
             </span>
             <h3>Makeup &amp; Beauty</h3>
             <p>Basic and airbrush makeup</p>
             <span class="category-action" aria-hidden="true">Explore <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></span>
           </a>
-          <a class="category" href="#services" data-category-link="grooming">
+          <a class="category" href="#services" data-category-link="grooming" data-analytics-event="view_services" data-cta-location="category_card">
             <span class="category-photo">
-              <img src="assets/images/service-grooming.webp" alt="Stylist adjusting a red sari during a traditional fitting" width="1200" height="800" loading="lazy" decoding="async">
+              <img src="assets/images/service-grooming.webp"
+                srcset="assets/images/service-grooming-360.webp 360w, assets/images/service-grooming-600.webp 600w, assets/images/service-grooming.webp 1200w"
+                sizes="(min-width: 56.25rem) 14.0625rem, (min-width: 40rem) calc(46vw - 2.7375rem), max(10.3125rem, calc(50vw - clamp(1.125rem, 4vw, 2.5rem) - .4375rem))"
+                alt="Stylist adjusting a red sari during a traditional fitting" width="1200" height="800" loading="lazy" decoding="async">
               <span class="photo-label" aria-hidden="true">Illustrative image</span>
             </span>
             <h3>Grooming</h3>
             <p>Saree draping</p>
             <span class="category-action" aria-hidden="true">Explore <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></span>
           </a>
-          <a class="category" href="#services" data-category-link="massage">
+          <a class="category" href="#services" data-category-link="massage" data-analytics-event="view_services" data-cta-location="category_card">
             <span class="category-photo">
-              <img src="assets/images/service-massage.webp" alt="Spa therapist providing a foot massage in a softly lit treatment room" width="1200" height="800" loading="lazy" decoding="async">
+              <img src="assets/images/service-massage.webp"
+                srcset="assets/images/service-massage-360.webp 360w, assets/images/service-massage-600.webp 600w, assets/images/service-massage.webp 1200w"
+                sizes="(min-width: 56.25rem) 14.0625rem, (min-width: 40rem) calc(46vw - 2.7375rem), max(10.3125rem, calc(50vw - clamp(1.125rem, 4vw, 2.5rem) - .4375rem))"
+                alt="Spa therapist providing a foot massage in a softly lit treatment room" width="1200" height="800" loading="lazy" decoding="async">
               <span class="photo-label" aria-hidden="true">Illustrative image</span>
             </span>
             <h3>Massage</h3>
             <p>Deep tissue, Swedish, Thai and more</p>
             <span class="category-action" aria-hidden="true">Explore <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></span>
           </a>
-          <a class="category" href="#services" data-category-link="spa">
+          <a class="category" href="#services" data-category-link="spa" data-analytics-event="view_services" data-cta-location="category_card">
             <span class="category-photo">
-              <img src="assets/images/service-spa.webp" alt="Amber oil bottle beside neatly folded beige towels in a calm spa setting" width="1200" height="800" loading="lazy" decoding="async">
+              <img src="assets/images/service-spa.webp"
+                srcset="assets/images/service-spa-360.webp 360w, assets/images/service-spa-600.webp 600w, assets/images/service-spa-900.webp 900w, assets/images/service-spa.webp 1200w"
+                sizes="(min-width: 56.25rem) 14.0625rem, (min-width: 40rem) calc(92vw - 2.425rem), calc(100vw - 2 * clamp(1.125rem, 4vw, 2.5rem) - .125rem)"
+                alt="Amber oil bottle beside neatly folded beige towels in a calm spa setting" width="1200" height="800" loading="lazy" decoding="async">
               <span class="photo-label" aria-hidden="true">Illustrative image</span>
             </span>
             <h3>Spa &amp; Wellness</h3>
@@ -260,6 +300,7 @@
           <p class="eyebrow">Our Philosophy</p>
           <h2 id="about-title" tabindex="-1">Beauty. Care. Confidence.</h2>
           <p>From a fresh hairstyle to a moment of relaxation, I Junction brings hair, beauty and wellness together in one destination.</p>
+          <p>I Junction Salon and Spa, also known locally as I Junction Saloon and Spa, welcomes clients in Global Village, Bengaluru (Bangalore).</p>
         </div>
         <figure class="about-photo photo-frame photo-styling">
           <img src="assets/images/about-experience.webp" alt="Hairstylist tending to a smiling client in a salon" width="1200" height="900" loading="lazy" decoding="async">
@@ -273,18 +314,18 @@
           <ul class="about-highlights">
             <li>
               <span class="about-highlight-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-hair"/></svg></span>
-              <span><h3>Style &amp; Confidence</h3><p>Hair styling, makeup and grooming.</p></span>
+              <div><h3>Style &amp; Confidence</h3><p>Hair styling, makeup and grooming.</p></div>
             </li>
             <li>
               <span class="about-highlight-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-massage"/></svg></span>
-              <span><h3>Relax &amp; Recharge</h3><p>Massage and wellness treatments.</p></span>
+              <div><h3>Relax &amp; Recharge</h3><p>Massage and wellness treatments.</p></div>
             </li>
             <li>
               <span class="about-highlight-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-spa"/></svg></span>
-              <span><h3>Make Time for Yourself</h3><p>Everyday care and special occasions.</p></span>
+              <div><h3>Make Time for Yourself</h3><p>Everyday care and special occasions.</p></div>
             </li>
           </ul>
-          <a class="button button-primary" href="#explore">Discover Our Services <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
+          <a class="button button-primary" href="#explore" data-analytics-event="view_services" data-cta-location="about">Discover Our Services <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
         </div>
       </div>
     </section>
@@ -360,12 +401,12 @@
             </div>
             <button class="button button-primary form-submit" type="submit">Preview WhatsApp Message</button>
           </fieldset>
-          <noscript><p class="fine-print">Enable JavaScript to prepare an enquiry, or <a class="text-link" href="https://wa.me/919606180997">contact the salon on WhatsApp</a>.</p></noscript>
+          <noscript><p class="fine-print">Enable JavaScript to prepare an enquiry, or <a class="text-link" href="https://wa.me/918073105155">contact the salon on WhatsApp</a>.</p></noscript>
           <div class="message-preview" id="message-preview" hidden>
             <h3 id="message-title" tabindex="-1">Your WhatsApp Message</h3>
             <p id="message-text" class="message-text"></p>
             <p class="fine-print">Opening WhatsApp creates a draft. Review it there and tap Send when you’re ready.</p>
-            <a class="button button-primary" id="continue-whatsapp" target="_blank" rel="noopener noreferrer">Continue to WhatsApp <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
+            <a class="button button-primary" id="continue-whatsapp" target="_blank" rel="noopener noreferrer" data-analytics-event="appointment_handoff" data-cta-location="appointment_preview">Continue to WhatsApp <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
           </div>
         </form>
       </div>
@@ -379,18 +420,18 @@
           <dl class="details contact-details">
             <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-location"/></svg> Address</dt><dd><address>452, Garuda Arcade, HDFC Bank 1st Floor, BEML Layout 7th Phase, Global Village, Bengaluru, Karnataka 560059</address></dd></div>
             <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clock"/></svg> Hours</dt><dd>9 AM – 9 PM, daily</dd></div>
-            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg> Phone</dt><dd><a class="text-link" href="tel:+919606180997">+91 96061 80997</a></dd></div>
-            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"/></svg> WhatsApp</dt><dd><a class="text-link" href="https://wa.me/919606180997">+91 96061 80997</a></dd></div>
+            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg> Phone</dt><dd><a class="text-link" href="tel:+918073105155" data-analytics-event="click_call" data-cta-location="contact_details">+91 80731 05155</a></dd></div>
+            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"/></svg> WhatsApp</dt><dd><a class="text-link" href="https://wa.me/918073105155" data-analytics-event="click_whatsapp" data-cta-location="contact_details">+91 80731 05155</a></dd></div>
           </dl>
           <div class="contact-actions">
-            <a class="button button-primary" href="tel:+919606180997">Call</a>
-            <a class="button" href="https://wa.me/919606180997">WhatsApp</a>
+            <a class="button button-primary" href="tel:+918073105155" data-analytics-event="click_call" data-cta-location="contact_actions">Call</a>
+            <a class="button" href="https://wa.me/918073105155" data-analytics-event="click_whatsapp" data-cta-location="contact_actions">WhatsApp</a>
           </div>
         </div>
         <div class="contact-map">
           <button class="button button-small map-toggle" type="button" aria-controls="salon-map" aria-pressed="false" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-location"/></svg> Interact with map</button>
           <iframe id="salon-map" src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m3!3m2!1m1!4s2053819248106729332" title="Google Maps location of I Junction Salons &amp; Spa at Garuda Arcade" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1" allowfullscreen></iframe>
-          <a class="button button-primary" href="https://maps.app.goo.gl/EUfuM6dwssaGWNzF6" target="_blank" rel="noopener noreferrer">Get Directions <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
+          <a class="button button-primary" href="https://maps.app.goo.gl/EUfuM6dwssaGWNzF6" target="_blank" rel="noopener noreferrer" data-analytics-event="click_directions" data-cta-location="contact_map">Get Directions <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
         </div>
       </div>
     </section>
@@ -400,7 +441,7 @@
     <div class="wrap">
       <div class="footer-layout">
         <div>
-          <a class="brand" href="#home"><span class="monogram" aria-hidden="true">IJ</span><span>I Junction Salons &amp; Spa</span></a>
+          <a class="brand" href="#home"><img class="brand-mark" src="/assets/images/ij-monogram.svg" width="48" height="48" alt=""><span>I Junction Salons &amp; Spa</span></a>
           <p class="footer-tagline">Look Good. Feel Great.</p>
           <p>Hair, beauty and relaxation in Global Village, Bengaluru.</p>
         </div>
@@ -408,7 +449,7 @@
           <h2 id="footer-links-title">Quick Links</h2>
           <ul>
             <li><a href="#home">Home</a></li>
-            <li><a href="#services">Services</a></li>
+            <li><a href="#services" data-analytics-event="view_services" data-cta-location="footer">Services</a></li>
             <li><a href="#about">About</a></li>
             <li><a href="#gallery">Gallery</a></li>
             <li><a href="#contact">Contact</a></li>
@@ -419,23 +460,52 @@
           <address>
             <p><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-location"/></svg> <span>Garuda Arcade, Global Village, Bengaluru</span></p>
             <p><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clock"/></svg> <span>9 AM – 9 PM, daily</span></p>
-            <p><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg> <a class="text-link" href="tel:+919606180997">+91 96061 80997</a></p>
+            <p><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg> <a class="text-link" href="tel:+918073105155" data-analytics-event="click_call" data-cta-location="footer">+91 80731 05155</a></p>
           </address>
           <a class="button button-primary" href="#enquiry">Book an Appointment <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© <time id="footer-year" datetime="2026">2026</time> I Junction Salons &amp; Spa</p>
+        <div class="footer-preferences">
+          <p>© <time id="footer-year" datetime="2026">2026</time> I Junction Salons &amp; Spa</p>
+          <a class="text-link" href="/privacy.html">Privacy Policy</a>
+          <button class="text-link analytics-settings" id="analytics-settings" type="button" aria-controls="analytics-consent" aria-expanded="false" hidden>Cookie Settings</button>
+        </div>
         <p>Designed &amp; Developed by <a class="text-link" href="https://www.serio.social" target="_blank" rel="noopener noreferrer">Serio Social</a></p>
       </div>
     </div>
   </footer>
 
   <nav class="quick-actions" aria-label="Quick actions">
-    <a class="button" href="tel:+919606180997"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg> Call</a>
-    <a class="button" href="https://wa.me/919606180997"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"/></svg> WhatsApp</a>
+    <a class="button" href="tel:+918073105155" data-analytics-event="click_call" data-cta-location="mobile_bar"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-phone"/></svg> Call</a>
+    <a class="button" href="https://wa.me/918073105155" data-analytics-event="click_whatsapp" data-cta-location="mobile_bar"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"/></svg> WhatsApp</a>
     <a class="button button-primary" href="#enquiry"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-calendar"/></svg> Book Now</a>
   </nav>
+  <section class="analytics-consent" id="analytics-consent" aria-labelledby="analytics-consent-title" aria-describedby="analytics-consent-description" tabindex="-1" hidden>
+    <h2 id="analytics-consent-title">Cookie &amp; privacy choices</h2>
+    <p id="analytics-consent-description"></p>
+    <fieldset class="consent-categories" hidden>
+      <legend class="visually-hidden">Optional privacy categories</legend>
+      <label class="consent-option">
+        <input type="checkbox" id="consent-analytics" data-consent-category="analytics">
+        <span><strong>Analytics</strong> <small>Help us understand visits and enquiries via Google Analytics 4.</small></span>
+      </label>
+      <label class="consent-option">
+        <input type="checkbox" id="consent-marketing" data-consent-category="marketing">
+        <span><strong>Marketing</strong> <small>Optional advertising measurement and personalization (no ad tags active).</small></span>
+      </label>
+    </fieldset>
+    <div class="analytics-consent-actions">
+      <button class="button" type="button" data-consent-action="reject">Reject</button>
+      <button class="button" type="button" data-consent-action="save" hidden>Save preferences</button>
+      <button class="button" type="button" data-consent-action="accept">Accept analytics</button>
+    </div>
+    <div class="analytics-consent-footer">
+      <a class="text-link" href="/privacy.html">Privacy Policy</a>
+      <button class="text-link analytics-settings analytics-close" type="button" data-close-analytics>Close</button>
+    </div>
+  </section>
+  <p class="visually-hidden" id="analytics-consent-status" role="status"></p>
   <dialog class="gallery-viewer" aria-labelledby="gallery-viewer-title">
     <h2 class="visually-hidden" id="gallery-viewer-title">Salon photo viewer</h2>
     <button class="button icon-button gallery-close" type="button" aria-label="Close photo viewer" autofocus><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"/></svg></button>
