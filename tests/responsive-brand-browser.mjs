@@ -13,6 +13,7 @@ const runFile = promisify(execFile);
 const require = createRequire(new URL("../references/analytics-test-tools/package.json", import.meta.url));
 const { chromium } = require("playwright-core");
 const root = fileURLToPath(new URL("../", import.meta.url));
+const generalWhatsAppMessage = "Hi! I'm interested in your salon and spa services. Could you please share more details about the services, pricing and appointment availability?";
 const contentTypes = {
   ".css": "text/css",
   ".html": "text/html",
@@ -198,9 +199,14 @@ try {
       assert.equal(await page.title(), "Privacy Policy | I Junction Salons & Spa");
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://www.ijunctionsalonandspa.com/privacy.html");
       const privacyText = await page.locator("main").innerText();
-      for (const expected of ["I Junction Salons & Spa", "Serio Social", "+91 95199 42008", "+91 80731 05155", "Google Analytics", "Google Maps"]) {
+      for (const expected of ["I Junction Salons & Spa", "Serio Social", "+91 95199 42008", "+91 93630 10043", "Google Analytics", "Google Maps"]) {
         assert.ok(privacyText.includes(expected), `privacy.html missing ${expected}`);
       }
+      assert.equal(await page.locator('a[href^="tel:+919363010043"]').count(), 4);
+      assert.deepEqual(await page.locator('a[href^="https://wa.me/"]').evaluateAll((links) => links.map((link) => {
+        const url = new URL(link.href);
+        return { pathname: url.pathname, text: url.searchParams.get("text") };
+      })), [{ pathname: "/919363010043", text: generalWhatsAppMessage }]);
       for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
         await page.setViewportSize({ width, height });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `privacy.html ${width}x${height}: horizontal overflow`);

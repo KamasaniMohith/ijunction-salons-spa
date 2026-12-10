@@ -130,7 +130,7 @@ if (appointment) {
   const preview = document.querySelector("#message-preview");
   const messageText = document.querySelector("#message-text");
   const continueLink = document.querySelector("#continue-whatsapp");
-  const whatsappUrl = document.querySelector(".quick-actions a[href^='https://wa.me/']").href;
+  const whatsappUrl = new URL(document.querySelector(".quick-actions a[href^='https://wa.me/']").href);
 
   for (const row of serviceRows) {
     const serviceName = row.querySelector("h3").textContent;
@@ -221,7 +221,9 @@ if (appointment) {
     message.push("", "Please let me know if this time is available. Thank you.");
 
     messageText.textContent = message.join("\n");
-    continueLink.href = whatsappUrl + "?text=" + encodeURIComponent(messageText.textContent);
+    const whatsappLink = new URL(whatsappUrl);
+    whatsappLink.searchParams.set("text", messageText.textContent);
+    continueLink.href = whatsappLink.href;
     preview.hidden = false;
     const previewTitle = document.querySelector("#message-title");
     previewTitle.focus({ preventScroll: true });

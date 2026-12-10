@@ -44,7 +44,7 @@ Keep HTTPS and apex-to-`www` redirects active in the Vercel project. Both `dist/
 ## Privacy policy, consent behavior and analytics-only initial launch
 
 - **Privacy policy URL:** `https://www.ijunctionsalonandspa.com/privacy.html` (linked from the website footer and consent panel).
-- **Business phone & WhatsApp:** `+91 80731 05155` (service information and appointment enquiries).
+- **Business phone & WhatsApp:** `+91 93630 10043` (service information and appointment enquiries).
 - **Privacy contact:** `+91 95199 42008`.
 - **Production measurement ID:** `G-5DW0VLW8JP` (pinned to `https://www.ijunctionsalonandspa.com`; disabled on `localhost`, apex and Vercel preview URLs).
 
@@ -67,7 +67,7 @@ Keep HTTPS and apex-to-`www` redirects active in the Vercel project. Both `dist/
 
 ### Allowlisted analytics events
 
-All events exclude names, phone numbers, email addresses, appointment form inputs, preferred dates/times, enquiry notes and full WhatsApp URLs. `page_location` uses the allowlisted canonical path (`/` or `/privacy.html`) and `page_referrer` is normalized to `https://www.ijunctionsalonandspa.com/`.
+All GA4 event payloads exclude names, phone numbers, email addresses, appointment form inputs, preferred dates/times, enquiry notes, WhatsApp message contents, destination phone numbers and full WhatsApp URLs. `page_location` uses the allowlisted canonical path (`/` or `/privacy.html`) and `page_referrer` is normalized to `https://www.ijunctionsalonandspa.com/`.
 
 | Event | Trigger | Parameters |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ All external requests (Google Tag Manager, Google Analytics, DoubleClick Signals
 
 ## Local-business structured data (`BeautySalon` JSON-LD)
 
-`BeautySalon` JSON-LD remains deferred until the client confirms the missing fields (verified street `PostalAddress`, confirmed `openingHoursSpecification`, legal business name if applicable, and confirmed service/price details). Confirmed facts ready: `name` (`I Junction Salons & Spa`), `alternateName` (`I Junction Salon and Spa`, `I Junction Saloon and Spa`), `url` (`https://www.ijunctionsalonandspa.com/`), `telephone` (`+91 80731 05155`), `image` (`https://www.ijunctionsalonandspa.com/assets/images/salon-share.jpg`).
+`BeautySalon` JSON-LD remains deferred until the client confirms the missing fields (verified street `PostalAddress`, confirmed `openingHoursSpecification`, legal business name if applicable, and confirmed service/price details). Confirmed facts ready: `name` (`I Junction Salons & Spa`), `alternateName` (`I Junction Salon and Spa`, `I Junction Saloon and Spa`), `url` (`https://www.ijunctionsalonandspa.com/`), `telephone` (`+91 93630 10043`), `image` (`https://www.ijunctionsalonandspa.com/assets/images/salon-share.jpg`).
 
 ## Required GA4 dashboard settings (manual — not yet applied)
 
