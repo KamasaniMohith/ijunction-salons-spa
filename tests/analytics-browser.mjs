@@ -37,15 +37,20 @@ const mockTag = `
   let config;
   function collect(name, params = {}) {
     if (!enabled() || !config) return;
+    const payload = new URLSearchParams({
+      v: '2', tid: '${measurementId}', en: name, dl: location.href, dr: document.referrer
+    });
+    for (const [key, value] of Object.entries(params)) {
+      if (key !== 'send_to') payload.set(key, String(value));
+    }
     fetch('https://www.google-analytics.com/g/collect', {
       method: 'POST', mode: 'no-cors',
-      body: JSON.stringify({ name, params, page: config.page_location, referrer: config.page_referrer })
+      headers: { 'content-type': 'text/plain;charset=UTF-8' },
+      body: payload.toString()
     }).catch(() => {});
   }
   window.mockAutoEvent = collect;
-  window.mockQueuedBatch = () => fetch('https://www.google-analytics.com/g/collect', {
-    method: 'POST', mode: 'no-cors', body: JSON.stringify({ name: 'previously_queued' })
-  });
+  window.mockQueuedBatch = () => collect('previously_queued');
   window.mockSignalsPing = () => fetch('https://stats.g.doubleclick.net/g/collect', {
     method: 'POST', mode: 'no-cors', body: JSON.stringify({ name: 'signals_ping' })
   });
@@ -55,6 +60,8 @@ const mockTag = `
         config = options;
         document.cookie = options.cookie_prefix + '_ga=test; Path=/; Secure';
         document.cookie = options.cookie_prefix + '_ga_' + key.slice(2) + '=test; Path=/; Secure';
+        document.cookie = '_ga=test; Path=/; Secure';
+        document.cookie = '_ga_' + key.slice(2) + '=test; Path=/; Secure';
         if (options.send_page_view !== false) collect('page_view');
       }
       if (command === 'event') collect(key, options);
@@ -69,6 +76,7 @@ async function fixture({ width = 390, enabled = true, marketingEnabled = false, 
   const tagRequests = [];
   const collects = [];
   const signalsHits = [];
+  const unapprovedCollections = [];
   const outs = [];
   context.on("page", (page) => {
     page.on("pageerror", (error) => errors.push(error.message));
@@ -82,6 +90,14 @@ async function fixture({ width = 390, enabled = true, marketingEnabled = false, 
     if (legacyStored !== undefined) localStorage.setItem(legacyConsentKey, legacyStored);
     window.blockedCtas = [];
     window.cls = 0;
+    window.holdTransportMessages = false;
+    window.heldTransportPorts = [];
+    navigator.serviceWorker?.addEventListener("message", (event) => {
+      if (window.holdTransportMessages && event.data === "serio:analytics-transport") {
+        event.stopImmediatePropagation();
+        window.heldTransportPorts.push(event.ports[0]);
+      }
+    });
     new PerformanceObserver((entries) => {
       for (const entry of entries.getEntries()) {
         if (!entry.hadRecentInput) window.cls += entry.value;
@@ -104,8 +120,21 @@ async function fixture({ width = 390, enabled = true, marketingEnabled = false, 
       if (tag === "blocked") return route.abort();
       return route.fulfill({ contentType: "text/javascript", body: mockTag });
     }
-    if (url.hostname === "www.google-analytics.com") {
-      collects.push(JSON.parse(route.request().postData()));
+    const analyticsHost = /(^|\.)(google-analytics\.com|analytics\.google\.com)$/.test(url.hostname);
+    const googleHost = /(^|\.)google\.[a-z.]+$/.test(url.hostname);
+    if (analyticsHost && url.pathname === "/g/collect") {
+      const parameters = new URLSearchParams(route.request().postData() || url.search);
+      collects.push({
+        name: parameters.get("en"),
+        page: parameters.get("dl"),
+        referrer: parameters.get("dr"),
+        requestReferrer: route.request().headers().referer || null,
+        parameters: Object.fromEntries(parameters)
+      });
+      return route.fulfill({ status: 204 });
+    }
+    if (analyticsHost || (googleHost && /(?:^|\/)(?:collect|batch)(?:\/|$)/.test(url.pathname))) {
+      unapprovedCollections.push(url.href);
       return route.fulfill({ status: 204 });
     }
     if (url.hostname === "stats.g.doubleclick.net") {
@@ -126,15 +155,15 @@ async function fixture({ width = 390, enabled = true, marketingEnabled = false, 
     let body = await readFile(new URL(path, root));
     if (path === "assets/js/site-analytics.js") {
       let text = body.toString();
-      if (enabled) text = text.replace("enabled: false", "enabled: true").replace("G-5DW0VLW8JP", measurementId);
-      if (marketingEnabled) text = text.replace("marketingEnabled: false", "marketingEnabled: true");
+      text = text.replace(/enabled:\s*(true|false)/, `enabled: ${enabled}`).replace("G-5DW0VLW8JP", measurementId);
+      text = text.replace(/marketingEnabled:\s*(true|false)/, `marketingEnabled: ${marketingEnabled}`);
       body = text;
     }
     return route.fulfill({ contentType: contentTypes[extension] || "application/octet-stream", body });
   });
 
   const page = await context.newPage();
-  return { context, page, errors, tagRequests, collects, signalsHits, outs };
+  return { context, page, errors, tagRequests, collects, signalsHits, unapprovedCollections, outs };
 }
 
 async function fillEnquiry(page) {
@@ -228,6 +257,24 @@ for (const width of [320, 390, 768, 1440]) {
       await page.evaluate(() => window.mockSignalsPing());
       assert.equal(signalsHits.length, 0);
 
+      const scrollHit = context.waitForEvent("response", (response) => response.request().serviceWorker()
+        && response.request().postData()?.includes("en=scroll"));
+      await page.evaluate(() => window.mockAutoEvent("scroll"));
+      await scrollHit;
+      assert.deepEqual(collects.at(-1), {
+        name: "scroll",
+        page: canonical + "/",
+        referrer: canonical + "/",
+        requestReferrer: null,
+        parameters: {
+          v: "2",
+          tid: measurementId,
+          en: "scroll",
+          dl: canonical + "/",
+          dr: canonical + "/"
+        }
+      });
+
       const callLocation = width < 900 ? "mobile_bar" : "hero_details";
       await page.locator(`[data-analytics-event="click_call"][data-cta-location="${callLocation}"]`).click();
       await page.locator(`[data-analytics-event="click_whatsapp"][data-cta-location="${callLocation}"]`).click();
@@ -268,20 +315,26 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(new URL(tagRequests[0]).searchParams.get("id"), measurementId);
 
       // Withdraw via Reject
+      await page.evaluate(() => { document.cookie = "unrelated=keep; Path=/; Secure"; });
+      assert.ok((await context.cookies(canonical)).some(({ name }) => name === "_ga"));
+      assert.ok((await context.cookies(canonical)).some(({ name }) => name === "_ga_TESTLOCAL1"));
       await page.locator(settings).click();
       await page.locator(rejectBtn).click();
       await page.locator(`[data-analytics-event="click_call"][data-cta-location="${callLocation}"]`).click();
       await page.evaluate(() => window.mockAutoEvent("scroll"));
       await page.evaluate(() => window.mockQueuedBatch());
       assert.equal(await page.evaluate(() => window["ga-disable-G-TESTLOCAL1"]), true);
-      assert.equal((await context.cookies(canonical)).filter(({ name }) => name.startsWith("serio_ga")).length, 0);
+      assert.deepEqual((await context.cookies(canonical)).filter(({ name }) => (
+        ["_ga", "_ga_TESTLOCAL1", "serio_ga", "serio_ga_TESTLOCAL1"].includes(name)
+      )), []);
+      assert.ok((await context.cookies(canonical)).some(({ name, value }) => name === "unrelated" && value === "keep"));
       assert.equal(await page.locator("#message-preview").isVisible(), true);
 
       // Re-accept via Accept analytics -> configures once, no duplicate page_view
       await page.locator(settings).click();
       await page.locator(acceptBtn).click();
       const lastHit = context.waitForEvent("response", (response) => response.request().serviceWorker()
-        && response.request().postData()?.includes('"name":"click_directions"'));
+        && response.request().postData()?.includes("en=click_directions"));
       await page.locator('[data-analytics-event="click_directions"]').click();
       await lastHit;
       await page.evaluate(() => window.mockSignalsPing());
@@ -290,7 +343,7 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(await page.evaluate(() => window.dataLayer.filter(([command]) => command === "config").length), 1);
       assert.equal(tagRequests.length, 1);
       assert.equal(collects.filter(({ name }) => name === "page_view").length, 1);
-      assert.equal(collects.length, 11);
+      assert.equal(collects.length, 12);
       assert.ok(collects.every(({ page, referrer }) => page === canonical + "/" && referrer === canonical + "/"));
       for (const marker of [...markers, nextDay]) {
         assert.ok(!JSON.stringify(collects).includes(marker), `unexpected analytics data: ${marker}`);
@@ -306,6 +359,9 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(await page.locator(categoriesGroup).isVisible(), false);
       await page.locator("[data-close-analytics]").click();
       assert.ok(collects.some(({ page, name }) => page === canonical + "/privacy.html" && name === "page_view"));
+      assert.ok(collects.every(({ page, referrer }) => (
+        page === canonical + "/" || page === canonical + "/privacy.html"
+      ) && referrer === canonical + "/"));
 
       assert.deepEqual(errors, []);
       const cls = await page.evaluate(() => window.cls);
@@ -354,6 +410,29 @@ await test("stored marketing:true stays denied while marketingEnabled is false",
     ]);
     await page.evaluate(() => window.mockSignalsPing());
     assert.equal(signalsHits.length, 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+await test("analytics consent cannot forward advertising or unapproved Google collection paths", async () => {
+  const { context, page, unapprovedCollections, errors } = await fixture({
+    stored: JSON.stringify({ version: 2, analytics: true, marketing: false, updatedAt: Date.now() })
+  });
+  try {
+    await page.goto(canonical);
+    await page.waitForFunction(() => window.dataLayer?.some(([command]) => command === "config"));
+    await page.evaluate(async () => {
+      await Promise.all([
+        "https://www.google.com/ccm/collect?en=ad_conversion",
+        "https://www.google.com/ccm/collect/?en=ad_conversion_trailing_slash",
+        "https://www.google.com/collect?en=unknown_collection",
+        "https://www.google.com/collect/?en=unknown_trailing_slash",
+        "https://www.google-analytics.com/collect?en=legacy_path"
+      ].map((url) => fetch(url, { mode: "no-cors" })));
+    });
+    assert.deepEqual(unapprovedCollections, []);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -439,6 +518,9 @@ await test("withdrawal while loading queues defaults only, propagates across tab
     await other.locator(settings).click();
     await other.locator(rejectBtn).click();
     await page.waitForFunction(() => window["ga-disable-G-TESTLOCAL1"]);
+    assert.deepEqual((await context.cookies(canonical)).filter(({ name }) => (
+      ["_ga", "_ga_TESTLOCAL1", "serio_ga", "serio_ga_TESTLOCAL1"].includes(name)
+    )), []);
     await page.evaluate(() => window.mockAutoEvent("scroll"));
     assert.equal(await page.evaluate(() => window.dataLayer.filter(([command]) => command === "config").length), 1);
     assert.equal(tagRequests.length, 2);
@@ -447,8 +529,56 @@ await test("withdrawal while loading queues defaults only, propagates across tab
     await page.locator(settings).waitFor();
     assert.equal(tagRequests.length, 2);
     assert.equal(await page.evaluate(() => !!window.mockAutoEvent), false);
+    assert.deepEqual((await context.cookies(canonical)).filter(({ name }) => (
+      ["_ga", "_ga_TESTLOCAL1", "serio_ga", "serio_ga_TESTLOCAL1"].includes(name)
+    )), []);
   } finally {
     resolve();
+    await context.close();
+  }
+});
+
+await test("withdrawal during collection sanitization blocks the forwarded request", async () => {
+  const { context, page, collects } = await fixture();
+  try {
+    await page.goto(canonical);
+    const pageView = context.waitForEvent("response", (response) => response.request().serviceWorker()
+      && response.request().postData()?.includes("en=page_view"));
+    await page.locator(acceptBtn).click();
+    await pageView;
+    await page.waitForFunction(() => window.dataLayer?.some(([command]) => command === "config"));
+    const sentBeforeProbe = collects.length;
+    await page.evaluate(() => {
+      window.holdTransportMessages = true;
+      window.raceFetchDone = false;
+      const body = new URLSearchParams({
+        v: "2",
+        tid: "G-TESTLOCAL1",
+        en: "withdrawal_race_probe",
+        dl: location.href,
+        dr: document.referrer
+      }).toString();
+      fetch("https://www.google-analytics.com/g/collect", {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "content-type": "text/plain;charset=UTF-8" },
+        body
+      }).then(
+        () => { window.raceFetchDone = true; },
+        () => { window.raceFetchDone = true; }
+      );
+    });
+    await page.waitForFunction(() => window.heldTransportPorts.length === 1);
+    await page.evaluate(() => window.heldTransportPorts.shift().postMessage({ analytics: true, marketing: false }));
+    await page.waitForFunction(() => window.heldTransportPorts.length === 1);
+    await page.locator(settings).click();
+    await page.locator(rejectBtn).click();
+    await page.evaluate(() => window.heldTransportPorts.shift().postMessage({ analytics: false, marketing: false }));
+    await page.waitForFunction(() => window.raceFetchDone);
+    assert.equal(await page.evaluate(() => window["ga-disable-G-TESTLOCAL1"]), true);
+    assert.equal(collects.length, sentBeforeProbe);
+    assert.ok(!collects.some(({ name }) => name === "withdrawal_race_probe"));
+  } finally {
     await context.close();
   }
 });
