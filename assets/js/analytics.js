@@ -102,7 +102,12 @@ export function createAnalytics({ enabled, marketingEnabled = false, measurement
   function send(name, parameters) {
     if (consent?.analytics !== true || window[disabledKey] || !hasTransportControl()) return;
     try {
-      gtag("event", name, { ...parameters, send_to: measurementId });
+      gtag("event", name, {
+        ...parameters,
+        page_location: safePageUrl,
+        page_referrer: canonical.origin + "/",
+        send_to: measurementId
+      });
     } catch {
       // A blocked or failing tag must not affect the caller.
     }
@@ -262,7 +267,12 @@ export function createAnalytics({ enabled, marketingEnabled = false, measurement
     try {
       queueConsentDefaults();
       gtag("consent", "update", buildSignals(consent, allowMarketing));
-      gtag("set", { ads_data_redaction: !signalsAllowed, linker: { accept_incoming: false } });
+      gtag("set", {
+        ads_data_redaction: !signalsAllowed,
+        page_location: safePageUrl,
+        page_referrer: canonical.origin + "/",
+        linker: { accept_incoming: false }
+      });
       gtag("js", new Date());
       gtag("config", measurementId, {
         page_location: safePageUrl,
@@ -292,8 +302,25 @@ export function createAnalytics({ enabled, marketingEnabled = false, measurement
 
   function clearAnalyticsCookies() {
     try {
-      for (const name of [cookiePrefix + "_ga", cookiePrefix + "_ga_" + measurementId.slice(2)]) {
-        document.cookie = name + "=; Max-Age=0; Path=/; SameSite=Lax; Secure";
+      const suffix = measurementId.slice(2);
+      const names = new Set([
+        "_ga",
+        "_ga_" + suffix,
+        cookiePrefix + "_ga",
+        cookiePrefix + "_ga_" + suffix
+      ]);
+      const host = location.hostname;
+      const domains = new Set([null, host, "." + host]);
+      const parentDomain = host.replace(/^www\./, "");
+      if (parentDomain !== host) {
+        domains.add(parentDomain);
+        domains.add("." + parentDomain);
+      }
+      for (const name of names) {
+        for (const domain of domains) {
+          document.cookie = name + "=; Max-Age=0; Path=/; SameSite=Lax; Secure"
+            + (domain ? "; Domain=" + domain : "");
+        }
       }
     } catch {
       // Some browsers disable cookie access entirely.
@@ -309,6 +336,7 @@ export function createAnalytics({ enabled, marketingEnabled = false, measurement
       pending.length = 0;
       clearAnalyticsCookies();
       syncLoadedTag();
+      clearAnalyticsCookies();
     }
   }
 
