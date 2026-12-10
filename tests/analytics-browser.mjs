@@ -21,7 +21,8 @@ const analyticsBox = '[data-consent-category="analytics"]';
 const marketingBox = '[data-consent-category="marketing"]';
 const panel = "#analytics-consent";
 const settings = "#analytics-settings";
-const markers = ["Mock Visitor", "5551234567", "private@example.test", "1234-01-01", "20:37", "wa.me", "918073105155", "private-referrer", "private-fragment"];
+const generalWhatsAppMessage = "Hi! I'm interested in your salon and spa services. Could you please share more details about the services, pricing and appointment availability?";
+const markers = ["Mock Visitor", "5551234567", "private@example.test", "1234-01-01", "20:37", "wa.me", "919363010043", generalWhatsAppMessage, "private-referrer", "private-fragment"];
 
 const mockTag = `
   const enabled = () => !window['ga-disable-${measurementId}'];
@@ -197,9 +198,13 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(await page.locator(saveBtn).isVisible(), false);
 
       assert.deepEqual(await page.locator('a[href^="tel:"]').evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
-        ["tel:+918073105155", "tel:+918073105155", "tel:+918073105155", "tel:+918073105155", "tel:+918073105155"]);
-      assert.deepEqual(await page.locator('a[href^="https://wa.me/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
-        ["https://wa.me/918073105155", "https://wa.me/918073105155", "https://wa.me/918073105155", "https://wa.me/918073105155"]);
+        ["tel:+919363010043", "tel:+919363010043", "tel:+919363010043", "tel:+919363010043", "tel:+919363010043"]);
+      const generalWhatsAppLinks = await page.locator('a[href^="https://wa.me/"]').evaluateAll((links) => links.map((link) => {
+        const url = new URL(link.href);
+        return { pathname: url.pathname, text: url.searchParams.get("text") };
+      }));
+      assert.equal(generalWhatsAppLinks.length, 4);
+      assert.ok(generalWhatsAppLinks.every(({ pathname, text }) => pathname === "/919363010043" && text === generalWhatsAppMessage));
       assert.equal(await page.locator('a[href="https://maps.app.goo.gl/EUfuM6dwssaGWNzF6"]').count(), 1);
       assert.equal(await page.locator("#salon-map").getAttribute("loading"), "lazy");
       await page.locator(".map-toggle").click();
@@ -290,7 +295,7 @@ for (const width of [320, 390, 768, 1440]) {
       const [popup] = await Promise.all([page.waitForEvent("popup"), page.locator("#continue-whatsapp").click()]);
       await popup.close();
       assert.equal(outs.length, 1);
-      assert.equal(new URL(outs[0]).pathname, "/918073105155");
+      assert.equal(new URL(outs[0]).pathname, "/919363010043");
       assert.equal(new URL(outs[0]).searchParams.get("text"), await page.locator("#message-text").textContent());
       for (const marker of markers.slice(0, 3)) assert.ok(new URL(outs[0]).searchParams.get("text").includes(marker));
 
