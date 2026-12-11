@@ -74,7 +74,7 @@ All GA4 event payloads exclude names, phone numbers, email addresses, appointmen
 | `click_call` | Activate a business phone link | `cta_location`: `hero_details`, `contact_details`, `contact_actions`, `footer` or `mobile_bar` |
 | `click_whatsapp` | Activate a general WhatsApp contact link | `cta_location`: `hero_details`, `contact_details`, `contact_actions` or `mobile_bar` |
 | `click_directions` | Activate Get Directions | `cta_location`: `contact_map` |
-| `view_services` | Activate a services link/card or change active menu filter | `cta_location`: `header`, `hero`, `about`, `footer`, `category_card` or `menu_filter`; `service_category`: `all`, `hair`, `makeup`, `grooming`, `massage` or `spa` |
+| `view_services` | Activate a services link/card or change active menu filter | `cta_location`: `header`, `hero`, `about`, `footer`, `category_card` or `menu_filter`; `service_category`: `all`, `hair`, `makeup`, `grooming`, `massage`, `spa` or `ayurvedic-products` |
 | `appointment_start` | First interaction with appointment fields in current document (not replayed) | `cta_location`: `appointment_form` |
 | `appointment_preview` | Enquiry passes validation and WhatsApp draft appears | `cta_location`: `appointment_form` |
 | `appointment_handoff` | Activate Continue to WhatsApp from preview (booking intent only, not a confirmed booking) | `cta_location`: `appointment_preview` |

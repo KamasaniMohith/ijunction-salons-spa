@@ -184,7 +184,7 @@ async function waitForEvents(page, count) {
 }
 
 for (const width of [320, 390, 768, 1440]) {
-  await test(`${width}px: analytics-only UI, consent defaults before tag, 7 events, privacy page, withdrawal`, async () => {
+  await test(`${width}px: analytics-only UI, consent defaults before tag, 10 events, privacy page, withdrawal`, async () => {
     const { context, page, tagRequests, collects, signalsHits, errors, outs } = await fixture({ width });
     try {
       await page.goto(canonical + "/?utm_campaign=private%40example.test&date=1234-01-01#private-fragment", {
@@ -286,8 +286,9 @@ for (const width of [320, 390, 768, 1440]) {
       await page.locator('[data-analytics-event="click_directions"]').click();
       await page.locator('.hero-actions [data-analytics-event="view_services"]').click();
       await page.locator('[data-category-link="hair"]').click();
-      await page.locator('[data-filter="spa"]').click();
-      await page.locator('[data-filter="spa"]').click();
+      await page.locator('[data-filter="ayurvedic-products"]').click();
+      await page.locator('[data-filter="ayurvedic-products"]').click();
+      await page.locator('[data-category-link="ayurvedic-products"]').click();
       await page.locator(".form-submit").click();
       assert.equal(await page.locator("#message-preview").isVisible(), false);
       const nextDay = await fillEnquiry(page);
@@ -299,7 +300,7 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(new URL(outs[0]).searchParams.get("text"), await page.locator("#message-text").textContent());
       for (const marker of markers.slice(0, 3)) assert.ok(new URL(outs[0]).searchParams.get("text").includes(marker));
 
-      await waitForEvents(page, 9);
+      await waitForEvents(page, 10);
       const commands = await page.evaluate(() => window.dataLayer.map((entry) => Array.from(entry)));
       assert.equal(commands.filter(([command]) => command === "js").length, 1);
       assert.equal(commands.filter(([command]) => command === "config").length, 1);
@@ -312,7 +313,8 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(configOptions.allow_ad_personalization_signals, false);
       const expected = [
         ["click_call", callLocation], ["click_whatsapp", callLocation], ["click_directions", "contact_map"],
-        ["view_services", "hero", "all"], ["view_services", "category_card", "hair"], ["view_services", "menu_filter", "spa"],
+        ["view_services", "hero", "all"], ["view_services", "category_card", "hair"],
+        ["view_services", "menu_filter", "ayurvedic-products"], ["view_services", "category_card", "ayurvedic-products"],
         ["appointment_start", "appointment_form"], ["appointment_preview", "appointment_form"], ["appointment_handoff", "appointment_preview"]
       ];
       assert.deepEqual(commands.filter(([command]) => command === "event").map(([, name, params]) => [name, params.cta_location, ...(params.service_category ? [params.service_category] : [])]), expected);
@@ -344,11 +346,11 @@ for (const width of [320, 390, 768, 1440]) {
       await lastHit;
       await page.evaluate(() => window.mockSignalsPing());
       assert.equal(signalsHits.length, 0);
-      await waitForEvents(page, 10);
+      await waitForEvents(page, 11);
       assert.equal(await page.evaluate(() => window.dataLayer.filter(([command]) => command === "config").length), 1);
       assert.equal(tagRequests.length, 1);
       assert.equal(collects.filter(({ name }) => name === "page_view").length, 1);
-      assert.equal(collects.length, 12);
+      assert.equal(collects.length, 13);
       assert.ok(collects.every(({ page, referrer }) => page === canonical + "/" && referrer === canonical + "/"));
       for (const marker of [...markers, nextDay]) {
         assert.ok(!JSON.stringify(collects).includes(marker), `unexpected analytics data: ${marker}`);
@@ -371,7 +373,7 @@ for (const width of [320, 390, 768, 1440]) {
       assert.deepEqual(errors, []);
       const cls = await page.evaluate(() => window.cls);
       assert.ok(cls < 0.1, `CLS ${cls} at ${width}px`);
-      console.log(`${width}px: analytics-only UI, defaults queued pre-tag, 7 events, /privacy.html, withdrawal, 0 PII, CLS ${cls.toFixed(3)}`);
+      console.log(`${width}px: analytics-only UI, defaults queued pre-tag, 10 events, /privacy.html, withdrawal, 0 PII, CLS ${cls.toFixed(3)}`);
     } finally {
       await context.close();
     }
