@@ -19,7 +19,7 @@ const config = {
     },
     view_services: {
       cta_location: ["header", "hero", "about", "footer", "category_card", "menu_filter"],
-      service_category: ["all", "hair", "makeup", "grooming", "massage", "spa"]
+      service_category: ["all", "hair", "makeup", "grooming", "massage", "spa", "ayurvedic-products"]
     },
     appointment_start: {
       cta_location: ["appointment_form"]

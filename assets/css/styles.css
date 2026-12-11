@@ -355,6 +355,7 @@ h2 { font-size: clamp(2rem, 5.6vw, 3rem); }
 .gallery-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
 .gallery-controls, .gallery-hint { display: flex; align-items: center; gap: .5rem; }
 .gallery-controls { display: none; }
+.gallery-disclosure { margin-top: .5rem; font-size: .75rem; }
 .gallery-hint { margin-top: .7rem; }
 .gallery-hint .icon { color: var(--gold-ink); }
 .icon-button { width: 2.75rem; min-height: 2.75rem; padding: 0; font-size: 1rem; }
@@ -592,7 +593,7 @@ body:has(#enquiry :focus) .analytics-consent,
   .hero-photo figcaption { inset-inline: 13% auto; }
   .visit { width: min(100%, 21rem); align-self: end; justify-self: end; margin-block-end: 2.15rem; padding: 1.1rem 1.2rem .8rem; }
   .visit h2 { font-size: 1.75rem; }
-  .categories { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; }
+  .categories { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
   .category { grid-template-rows: 150px auto 1fr auto; min-height: 16rem; padding-bottom: .8rem; }
   .category-photo { height: 150px; }
   .category:last-child { grid-column: auto; }

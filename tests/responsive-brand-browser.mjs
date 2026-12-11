@@ -72,6 +72,57 @@ try {
       const description = await page.locator('meta[name="description"]').getAttribute("content");
       assert.match(description, /I Junction Salon and Spa/);
       assert.match(description, /I Junction Saloon and Spa/);
+      async function verifyRequestedImages(viewport) {
+        const selector = [
+          ".about-photo img",
+          '.category[data-category-link="ayurvedic-products"] img',
+          '#gallery a[href$="salon-reception.webp"] img'
+        ].join(",");
+        await page.locator(selector).evaluateAll((elements) => elements.forEach((image) => {
+          image.loading = "eager";
+        }));
+        await page.waitForFunction((imageSelector) => [...document.querySelectorAll(imageSelector)]
+          .every((image) => image.complete && image.naturalWidth > 0), selector, { timeout: 10000 });
+        await page.locator(selector).evaluateAll((elements) => elements.forEach((image) => {
+          image.loading = "lazy";
+        }));
+        const images = await page.locator(selector).evaluateAll((elements) => elements.map((image) => {
+          return {
+            alt: image.alt,
+            width: Number(image.getAttribute("width")),
+            height: Number(image.getAttribute("height")),
+            naturalWidth: image.naturalWidth,
+            naturalHeight: image.naturalHeight,
+            loading: image.loading,
+            srcset: image.srcset,
+            currentSrc: new URL(image.currentSrc).pathname,
+            objectFit: getComputedStyle(image).objectFit,
+            illustrativeLabel: Boolean(image.parentElement.querySelector(".photo-label"))
+          };
+        }));
+        assert.deepEqual(images.map(({ alt, width, height, loading, objectFit, illustrativeLabel }) =>
+          ({ alt, width, height, loading, objectFit, illustrativeLabel })), [
+          { alt: "Amber bottles of herbal oils, natural skincare ingredients, fresh herbs and Ayurvedic skincare arranged on a warm wooden table", width: 1024, height: 768, loading: "lazy", objectFit: "cover", illustrativeLabel: true },
+          { alt: "Young Indian woman relaxing as a stylist gently tends to her long hair in a salon", width: 1024, height: 768, loading: "lazy", objectFit: "cover", illustrativeLabel: true },
+          { alt: "Illuminated reception counter against a yellow feature wall at I Junction Salon & Spa", width: 984, height: 768, loading: "lazy", objectFit: "cover", illustrativeLabel: false }
+        ], `${viewport}: image metadata or labels differ`);
+        assert.equal(await page.locator('#gallery a[href$="salon-reception.webp"] .photo-label').count(), 0);
+        assert.equal(await page.locator(".gallery-disclosure").textContent(), "The reception image is an AI reconstruction.");
+        const galleryBounds = await page.locator("#gallery-strip").boundingBox();
+        const disclosureBounds = await page.locator(".gallery-disclosure").boundingBox();
+        assert.ok(disclosureBounds.y >= galleryBounds.y + galleryBounds.height, `${viewport}: reception disclosure is not below the gallery`);
+        for (const [image, variants] of images.map((image, index) => [image, [
+          ["ayurvedic-herbal-products-360.webp", "ayurvedic-herbal-products-720.webp", "ayurvedic-herbal-products.webp"],
+          ["about-salon-experience-480.webp", "about-salon-experience-960.webp", "about-salon-experience.webp"],
+          ["salon-reception.webp"]
+        ][index]])) {
+          assert.ok(image.naturalWidth > 0 && image.naturalHeight > 0, `${viewport}: ${image.alt} did not render`);
+          assert.ok(variants.some((variant) => image.currentSrc.endsWith(variant)), `${viewport}: ${image.alt} did not select a WebP variant`);
+          if (image.srcset) {
+            assert.ok(image.srcset.includes(image.currentSrc.split("/").pop()), `${viewport}: responsive source is absent from srcset`);
+          }
+        }
+      }
       const bodyText = await page.locator("body").innerText();
       for (const phrase of ["I Junction Salon and Spa", "I Junction Saloon and Spa", "Global Village", "Bengaluru", "Bangalore"]) {
         assert.ok(bodyText.includes(phrase), `visible content is missing ${phrase}`);
@@ -126,6 +177,14 @@ try {
         [1280, 600], [1440, 640], [1512, 680], [1728, 600]
       ]) {
         await page.setViewportSize({ width, height });
+        if (width === 1440) {
+          await verifyRequestedImages(`${width}x${height}`);
+          const grid = await page.locator(".categories").evaluate((element) => {
+            const style = getComputedStyle(element);
+            return { columns: style.gridTemplateColumns.split(" ").length, rows: style.gridTemplateRows.split(" ").length };
+          });
+          assert.deepEqual(grid, { columns: 3, rows: 2 }, "desktop service categories should form three columns and two rows");
+        }
         const layout = await page.evaluate(() => {
           const bounds = (selector) => {
             const { x, y, width, height, right, bottom } = document.querySelector(selector).getBoundingClientRect();
@@ -172,21 +231,85 @@ try {
         console.log(`${width}x${height}: no horizontal overflow; header, hero, columns and gallery fit`);
       }
 
+      const galleryPhotos = page.locator("#gallery .gallery-track a.photo-frame");
+      assert.equal(await galleryPhotos.count(), 8);
+      assert.equal(await page.locator('#gallery a[href$="salon-nail-care.webp"]').count(), 0);
+      assert.deepEqual(await galleryPhotos.evaluateAll((photos) => Promise.all(photos.slice(4).map(async (photo) => {
+        const image = photo.querySelector("img");
+        const source = new Image();
+        source.src = photo.href;
+        await source.decode();
+        return {
+          alt: image.alt,
+          width: Number(image.getAttribute("width")),
+          height: Number(image.getAttribute("height")),
+          naturalWidth: source.naturalWidth,
+          naturalHeight: source.naturalHeight,
+          loading: image.loading,
+          href: new URL(photo.href).pathname
+        };
+      }))), [
+        { alt: "Green upholstered seating in the salon waiting area", width: 768, height: 1152, naturalWidth: 768, naturalHeight: 1152, loading: "lazy", href: "/assets/images/salon-seating.webp" },
+        { alt: "Wash basins and treatment chairs in the salon", width: 768, height: 1024, naturalWidth: 768, naturalHeight: 1024, loading: "lazy", href: "/assets/images/salon-wash-area.webp" },
+        { alt: "Illuminated reception counter against a yellow feature wall at I Junction Salon & Spa", width: 984, height: 768, naturalWidth: 984, naturalHeight: 768, loading: "lazy", href: "/assets/images/salon-reception.webp" },
+        { alt: "Hydrotherapy tub in the salon spa room", width: 768, height: 1152, naturalWidth: 768, naturalHeight: 1152, loading: "lazy", href: "/assets/images/salon-spa-tub.webp" }
+      ]);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.locator('[data-gallery-step="1"]').first().click();
+      assert.ok(await page.locator("#gallery-strip").evaluate((strip) => strip.scrollLeft > 0), "desktop gallery next control did not advance");
+      await page.locator('[data-gallery-step="-1"]').first().click();
+      assert.equal(await page.locator("#gallery-strip").evaluate((strip) => strip.scrollLeft), 0, "desktop gallery previous control did not return to the start");
+      await galleryPhotos.last().click();
+      assert.equal(await page.locator(".viewer-count").textContent(), "8 of 8");
+      await page.locator(".viewer-controls [data-gallery-step='1']").click();
+      assert.equal(await page.locator(".viewer-count").textContent(), "1 of 8", "fullscreen next did not wrap");
+      await page.locator(".viewer-controls [data-gallery-step='-1']").click();
+      assert.equal(await page.locator(".viewer-count").textContent(), "8 of 8", "fullscreen previous did not wrap");
+      await page.keyboard.press("Escape");
+
       // Verify service filtering interaction
       await page.locator('[data-filter="hair"]').click();
       assert.equal(await page.locator('[data-service-category]:not([hidden])').count(), 1);
       assert.match(await page.locator('#filter-status').textContent(), /1 service shown/);
+      const productDescription = "Explore our range of Ayurvedic products for hair, skin and personal care. Contact us for product availability and pricing.";
+      await page.locator('[data-category-link="ayurvedic-products"]').click();
+      assert.equal(await page.locator('[data-filter="ayurvedic-products"]').getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator('[data-service-category]:not([hidden]) h3').textContent(), "Ayurvedic Products");
+      assert.equal(await page.locator('[data-service-category="ayurvedic-products"] .fine-print').textContent(), productDescription);
+      await page.locator('[data-service-category="ayurvedic-products"] a').click();
+      assert.equal(await page.locator("#preferred-service").inputValue(), "Ayurvedic Products");
+      await page.locator("#customer-name").fill("Test Client");
+      await page.locator("#customer-phone").fill("9876543210");
+      const appointmentDate = new Date(Date.parse(await page.locator("#preferred-date").getAttribute("min")) + 86400000).toISOString().slice(0, 10);
+      await page.locator("#preferred-date").fill(appointmentDate);
+      await page.locator("#preferred-time").fill("10:00");
+      await page.locator(".form-submit").click();
+      assert.match(await page.locator("#message-text").textContent(), /Service: Ayurvedic Products/);
+      const productEnquiry = new URL(await page.locator("#continue-whatsapp").getAttribute("href"));
+      assert.equal(productEnquiry.pathname, "/919363010043");
+      assert.match(productEnquiry.searchParams.get("text"), /Service: Ayurvedic Products/);
       await page.locator('[data-filter="all"]').click();
 
       // Mobile viewports: check horizontal overflow, mobile menu toggle, and quick action bar
       for (const [width, height] of [[320, 640], [390, 844], [768, 1024]]) {
         await page.setViewportSize({ width, height });
+        if (width === 320) {
+          await verifyRequestedImages(`${width}x${height}`);
+          assert.equal(await page.locator(".categories").evaluate((element) =>
+            getComputedStyle(element).gridTemplateColumns.split(" ").length), 2, "mobile service categories should remain two columns");
+        }
         const mobileLayout = await page.evaluate(() => ({
           documentWidth: document.documentElement.scrollWidth,
           actionBarVisible: getComputedStyle(document.querySelector(".quick-actions")).display !== "none"
         }));
         assert.equal(mobileLayout.documentWidth, width, `${width}x${height}: document has horizontal overflow`);
         assert.equal(mobileLayout.actionBarVisible, true, `${width}x${height}: mobile quick actions hidden`);
+        const galleryStrip = page.locator("#gallery-strip");
+        await galleryStrip.evaluate((strip) => {
+          strip.scrollLeft = 0;
+          strip.scrollBy({ left: strip.clientWidth, behavior: "instant" });
+        });
+        assert.ok(await galleryStrip.evaluate((strip) => strip.scrollLeft > 0), `${width}x${height}: gallery cannot be swiped`);
         await page.locator(".menu-toggle").click();
         assert.equal(await page.locator("#primary-nav").isVisible(), true, `${width}x${height}: mobile menu failed to open`);
         await page.keyboard.press("Escape");
@@ -219,7 +342,15 @@ try {
   });
   await test("deterministic Vercel dist build and header allowlist", async () => {
     await runFile(process.execPath, [resolve(root, "scripts/build-dist.mjs")]);
-    for (const allowed of ["index.html", "privacy.html", "robots.txt", "sitemap.xml", "analytics-transport.js", "assets/js/analytics.js"]) {
+    for (const allowed of [
+      "index.html", "privacy.html", "robots.txt", "sitemap.xml", "analytics-transport.js", "assets/js/analytics.js",
+      "assets/images/about-salon-experience-480.webp", "assets/images/about-salon-experience-960.webp",
+      "assets/images/about-salon-experience.webp",
+      "assets/images/ayurvedic-herbal-products-360.webp", "assets/images/ayurvedic-herbal-products-720.webp",
+      "assets/images/ayurvedic-herbal-products.webp",
+      "assets/images/salon-seating.webp", "assets/images/salon-wash-area.webp",
+      "assets/images/salon-reception.webp", "assets/images/salon-spa-tub.webp"
+    ]) {
       await access(resolve(root, "dist", allowed));
     }
     for (const excluded of ["PRIVACY-NOTICE-DRAFT.md", "README.md", "tests", "references", "scripts", "vercel.json"]) {
