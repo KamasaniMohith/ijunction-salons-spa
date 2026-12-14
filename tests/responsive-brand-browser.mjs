@@ -232,9 +232,33 @@ try {
       }
 
       const galleryPhotos = page.locator("#gallery .gallery-track a.photo-frame");
-      assert.equal(await galleryPhotos.count(), 8);
+      assert.equal(await galleryPhotos.count(), 6);
       assert.equal(await page.locator('#gallery a[href$="salon-nail-care.webp"]').count(), 0);
-      assert.deepEqual(await galleryPhotos.evaluateAll((photos) => Promise.all(photos.slice(4).map(async (photo) => {
+      assert.deepEqual(await galleryPhotos.evaluateAll((photos) => photos.map((photo) => new URL(photo.href).pathname)), [
+        "/assets/images/salon-entrance.webp",
+        "/assets/images/salon-exterior.webp",
+        "/assets/images/salon-seating.webp",
+        "/assets/images/salon-wash-area.webp",
+        "/assets/images/salon-reception.webp",
+        "/assets/images/salon-spa-tub.webp"
+      ]);
+      const contactPhones = await page.locator('#contact .contact-details a[href^="tel:"]').evaluateAll((links) => links.map((link) => ({
+        href: link.getAttribute("href"),
+        text: link.textContent.trim(),
+        event: link.dataset.analyticsEvent
+      })));
+      const footerPhones = await page.locator('footer address a[href^="tel:"]').evaluateAll((links) => links.map((link) => ({
+        href: link.getAttribute("href"),
+        text: link.textContent.trim(),
+        event: link.dataset.analyticsEvent
+      })));
+      const expectedPhones = [
+        { href: "tel:+919363010043", text: "+91 93630 10043", event: "click_call" },
+        { href: "tel:+918035590539", text: "+91 80 3559 0539", event: "click_call" }
+      ];
+      assert.deepEqual(contactPhones, expectedPhones);
+      assert.deepEqual(footerPhones, expectedPhones);
+      assert.deepEqual(await galleryPhotos.evaluateAll((photos) => Promise.all(photos.slice(2).map(async (photo) => {
         const image = photo.querySelector("img");
         const source = new Image();
         source.src = photo.href;
@@ -260,11 +284,11 @@ try {
       await page.locator('[data-gallery-step="-1"]').first().click();
       assert.equal(await page.locator("#gallery-strip").evaluate((strip) => strip.scrollLeft), 0, "desktop gallery previous control did not return to the start");
       await galleryPhotos.last().click();
-      assert.equal(await page.locator(".viewer-count").textContent(), "8 of 8");
+      assert.equal(await page.locator(".viewer-count").textContent(), "6 of 6");
       await page.locator(".viewer-controls [data-gallery-step='1']").click();
-      assert.equal(await page.locator(".viewer-count").textContent(), "1 of 8", "fullscreen next did not wrap");
+      assert.equal(await page.locator(".viewer-count").textContent(), "1 of 6", "fullscreen next did not wrap");
       await page.locator(".viewer-controls [data-gallery-step='-1']").click();
-      assert.equal(await page.locator(".viewer-count").textContent(), "8 of 8", "fullscreen previous did not wrap");
+      assert.equal(await page.locator(".viewer-count").textContent(), "6 of 6", "fullscreen previous did not wrap");
       await page.keyboard.press("Escape");
 
       // Verify service filtering interaction
@@ -322,10 +346,11 @@ try {
       assert.equal(await page.title(), "Privacy Policy | I Junction Salons & Spa");
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://www.ijunctionsalonandspa.com/privacy.html");
       const privacyText = await page.locator("main").innerText();
-      for (const expected of ["I Junction Salons & Spa", "Serio Social", "+91 95199 42008", "+91 93630 10043", "Google Analytics", "Google Maps"]) {
+      for (const expected of ["I Junction Salons & Spa", "Serio Social", "+91 95199 42008", "+91 93630 10043", "+91 80 3559 0539", "Google Analytics", "Google Maps"]) {
         assert.ok(privacyText.includes(expected), `privacy.html missing ${expected}`);
       }
-      assert.equal(await page.locator('a[href^="tel:+919363010043"]').count(), 4);
+      assert.equal(await page.locator('a[href^="tel:+919363010043"]').count(), 3);
+      assert.equal(await page.locator('a[href^="tel:+918035590539"]').count(), 2);
       assert.deepEqual(await page.locator('a[href^="https://wa.me/"]').evaluateAll((links) => links.map((link) => {
         const url = new URL(link.href);
         return { pathname: url.pathname, text: url.searchParams.get("text") };
