@@ -22,7 +22,7 @@ const marketingBox = '[data-consent-category="marketing"]';
 const panel = "#analytics-consent";
 const settings = "#analytics-settings";
 const generalWhatsAppMessage = "Hi! I'm interested in your salon and spa services. Could you please share more details about the services, pricing and appointment availability?";
-const markers = ["Mock Visitor", "5551234567", "private@example.test", "1234-01-01", "20:37", "wa.me", "919363010043", "918035590539", "+91 80 3559 0539", generalWhatsAppMessage, "private-referrer", "private-fragment"];
+const markers = ["Mock Visitor", "5551234567", "private@example.test", "1234-01-01", "20:37", "wa.me", "919363010043", "+91 93630 10043", "918035590539", "+91 80 3559 0539", generalWhatsAppMessage, "private-referrer", "private-fragment"];
 
 const mockTag = `
   const enabled = () => !window['ga-disable-${measurementId}'];
@@ -184,7 +184,7 @@ async function waitForEvents(page, count) {
 }
 
 for (const width of [320, 390, 768, 1440]) {
-  await test(`${width}px: analytics-only UI, consent defaults before tag, 12 events, privacy page, withdrawal`, async () => {
+  await test(`${width}px: analytics-only UI, consent defaults before tag, 11 events, privacy page, withdrawal`, async () => {
     const { context, page, tagRequests, collects, signalsHits, errors, outs } = await fixture({ width });
     try {
       await page.goto(canonical + "/?utm_campaign=private%40example.test&date=1234-01-01#private-fragment", {
@@ -198,13 +198,13 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(await page.locator(saveBtn).isVisible(), false);
 
       assert.deepEqual(await page.locator('a[href^="tel:"]').evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
-        ["tel:+919363010043", "tel:+919363010043", "tel:+918035590539", "tel:+919363010043", "tel:+919363010043", "tel:+918035590539", "tel:+919363010043"]);
+        ["tel:+919363010043", "tel:+919363010043", "tel:+919363010043", "tel:+919363010043", "tel:+919363010043"]);
       const generalWhatsAppLinks = await page.locator('a[href^="https://wa.me/"]').evaluateAll((links) => links.map((link) => {
         const url = new URL(link.href);
         return { pathname: url.pathname, text: url.searchParams.get("text") };
       }));
       assert.equal(generalWhatsAppLinks.length, 4);
-      assert.ok(generalWhatsAppLinks.every(({ pathname, text }) => pathname === "/919363010043" && text === generalWhatsAppMessage));
+      assert.ok(generalWhatsAppLinks.every(({ pathname, text }) => pathname === "/918035590539" && text === generalWhatsAppMessage));
       assert.equal(await page.locator('a[href="https://maps.app.goo.gl/EUfuM6dwssaGWNzF6"]').count(), 1);
       assert.equal(await page.locator("#salon-map").getAttribute("loading"), "lazy");
       await page.locator(".map-toggle").click();
@@ -283,7 +283,6 @@ for (const width of [320, 390, 768, 1440]) {
       const callLocation = width < 900 ? "mobile_bar" : "hero_details";
       await page.locator(`[data-analytics-event="click_call"][data-cta-location="${callLocation}"]`).click();
       await page.locator('a[href="tel:+919363010043"][data-cta-location="contact_details"]').click();
-      await page.locator('a[href="tel:+918035590539"][data-cta-location="contact_details"]').click();
       await page.locator(`[data-analytics-event="click_whatsapp"][data-cta-location="${callLocation}"]`).click();
       await page.locator('[data-analytics-event="click_directions"]').click();
       await page.locator('.hero-actions [data-analytics-event="view_services"]').click();
@@ -298,11 +297,11 @@ for (const width of [320, 390, 768, 1440]) {
       const [popup] = await Promise.all([page.waitForEvent("popup"), page.locator("#continue-whatsapp").click()]);
       await popup.close();
       assert.equal(outs.length, 1);
-      assert.equal(new URL(outs[0]).pathname, "/919363010043");
+      assert.equal(new URL(outs[0]).pathname, "/918035590539");
       assert.equal(new URL(outs[0]).searchParams.get("text"), await page.locator("#message-text").textContent());
       for (const marker of markers.slice(0, 3)) assert.ok(new URL(outs[0]).searchParams.get("text").includes(marker));
 
-      await waitForEvents(page, 12);
+      await waitForEvents(page, 11);
       const commands = await page.evaluate(() => window.dataLayer.map((entry) => Array.from(entry)));
       assert.equal(commands.filter(([command]) => command === "js").length, 1);
       assert.equal(commands.filter(([command]) => command === "config").length, 1);
@@ -314,7 +313,7 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(configOptions.allow_google_signals, false);
       assert.equal(configOptions.allow_ad_personalization_signals, false);
       const expected = [
-        ["click_call", callLocation], ["click_call", "contact_details"], ["click_call", "contact_details"],
+        ["click_call", callLocation], ["click_call", "contact_details"],
         ["click_whatsapp", callLocation], ["click_directions", "contact_map"],
         ["view_services", "hero", "all"], ["view_services", "category_card", "hair"],
         ["view_services", "menu_filter", "ayurvedic-products"], ["view_services", "category_card", "ayurvedic-products"],
@@ -349,11 +348,11 @@ for (const width of [320, 390, 768, 1440]) {
       await lastHit;
       await page.evaluate(() => window.mockSignalsPing());
       assert.equal(signalsHits.length, 0);
-      await waitForEvents(page, 11);
+      await waitForEvents(page, 12);
       assert.equal(await page.evaluate(() => window.dataLayer.filter(([command]) => command === "config").length), 1);
       assert.equal(tagRequests.length, 1);
       assert.equal(collects.filter(({ name }) => name === "page_view").length, 1);
-      assert.equal(collects.length, 15);
+      assert.equal(collects.length, 14);
       assert.ok(collects.every(({ page, referrer }) => page === canonical + "/" && referrer === canonical + "/"));
       for (const marker of [...markers, nextDay]) {
         assert.ok(!JSON.stringify(collects).includes(marker), `unexpected analytics data: ${marker}`);
@@ -376,7 +375,7 @@ for (const width of [320, 390, 768, 1440]) {
       assert.deepEqual(errors, []);
       const cls = await page.evaluate(() => window.cls);
       assert.ok(cls < 0.1, `CLS ${cls} at ${width}px`);
-      console.log(`${width}px: analytics-only UI, defaults queued pre-tag, 10 events, /privacy.html, withdrawal, 0 PII, CLS ${cls.toFixed(3)}`);
+      console.log(`${width}px: analytics-only UI, defaults queued pre-tag, 11 events, /privacy.html, withdrawal, 0 PII, CLS ${cls.toFixed(3)}`);
     } finally {
       await context.close();
     }
