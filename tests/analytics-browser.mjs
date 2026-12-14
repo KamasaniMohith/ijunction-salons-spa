@@ -198,13 +198,13 @@ for (const width of [320, 390, 768, 1440]) {
       assert.equal(await page.locator(saveBtn).isVisible(), false);
 
       assert.deepEqual(await page.locator('a[href^="tel:"]').evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
-        ["tel:+919363010043", "tel:+919363010043", "tel:+919363010043", "tel:+919363010043", "tel:+919363010043"]);
+        Array(5).fill("tel:+918035590539"));
       const generalWhatsAppLinks = await page.locator('a[href^="https://wa.me/"]').evaluateAll((links) => links.map((link) => {
         const url = new URL(link.href);
         return { pathname: url.pathname, text: url.searchParams.get("text") };
       }));
       assert.equal(generalWhatsAppLinks.length, 4);
-      assert.ok(generalWhatsAppLinks.every(({ pathname, text }) => pathname === "/918035590539" && text === generalWhatsAppMessage));
+      assert.ok(generalWhatsAppLinks.every(({ pathname, text }) => pathname === "/919363010043" && text === generalWhatsAppMessage));
       assert.equal(await page.locator('a[href="https://maps.app.goo.gl/EUfuM6dwssaGWNzF6"]').count(), 1);
       assert.equal(await page.locator("#salon-map").getAttribute("loading"), "lazy");
       await page.locator(".map-toggle").click();
@@ -282,7 +282,7 @@ for (const width of [320, 390, 768, 1440]) {
 
       const callLocation = width < 900 ? "mobile_bar" : "hero_details";
       await page.locator(`[data-analytics-event="click_call"][data-cta-location="${callLocation}"]`).click();
-      await page.locator('a[href="tel:+919363010043"][data-cta-location="contact_details"]').click();
+      await page.locator('a[href="tel:+918035590539"][data-cta-location="contact_details"]').click();
       await page.locator(`[data-analytics-event="click_whatsapp"][data-cta-location="${callLocation}"]`).click();
       await page.locator('[data-analytics-event="click_directions"]').click();
       await page.locator('.hero-actions [data-analytics-event="view_services"]').click();
@@ -297,7 +297,7 @@ for (const width of [320, 390, 768, 1440]) {
       const [popup] = await Promise.all([page.waitForEvent("popup"), page.locator("#continue-whatsapp").click()]);
       await popup.close();
       assert.equal(outs.length, 1);
-      assert.equal(new URL(outs[0]).pathname, "/918035590539");
+      assert.equal(new URL(outs[0]).pathname, "/919363010043");
       assert.equal(new URL(outs[0]).searchParams.get("text"), await page.locator("#message-text").textContent());
       for (const marker of markers.slice(0, 3)) assert.ok(new URL(outs[0]).searchParams.get("text").includes(marker));
 

@@ -44,7 +44,7 @@ Keep HTTPS and apex-to-`www` redirects active in the Vercel project. Both `dist/
 ## Privacy policy, consent behavior and analytics-only initial launch
 
 - **Privacy policy URL:** `https://www.ijunctionsalonandspa.com/privacy.html` (linked from the website footer and consent panel).
-- **Business contact:** Calls: `+91 93630 10043`; WhatsApp: `+91 80 3559 0539` (`https://wa.me/918035590539`).
+- **Business contact** — Call `+91 80 3559 0539` (`tel:+918035590539`) or use WhatsApp at `+91 93630 10043` (`https://wa.me/919363010043`).
 - **Privacy contact:** `+91 95199 42008`.
 - **Production measurement ID:** `G-5DW0VLW8JP` (pinned to `https://www.ijunctionsalonandspa.com`; disabled on `localhost`, apex and Vercel preview URLs).
 
@@ -97,7 +97,7 @@ All external requests (Google Tag Manager, Google Analytics, DoubleClick Signals
 
 ## Local-business structured data (`BeautySalon` JSON-LD)
 
-`BeautySalon` JSON-LD remains deferred until the client confirms the missing fields (verified street `PostalAddress`, confirmed `openingHoursSpecification`, legal business name if applicable, and confirmed service/price details). Confirmed facts ready: `name` (`I Junction Salons & Spa`), `alternateName` (`I Junction Salon and Spa`, `I Junction Saloon and Spa`), `url` (`https://www.ijunctionsalonandspa.com/`), `telephone` (`+91 93630 10043`), `image` (`https://www.ijunctionsalonandspa.com/assets/images/salon-share.jpg`). WhatsApp enquiries go to `+91 80 3559 0539`.
+`BeautySalon` JSON-LD remains deferred until the client confirms the missing fields (verified street `PostalAddress`, confirmed `openingHoursSpecification`, legal business name if applicable, and confirmed service/price details). Confirmed facts ready: `name` (`I Junction Salons & Spa`), `alternateName` (`I Junction Salon and Spa`, `I Junction Saloon and Spa`), `url` (`https://www.ijunctionsalonandspa.com/`), `telephone` (`+91 80 3559 0539`), `image` (`https://www.ijunctionsalonandspa.com/assets/images/salon-share.jpg`). WhatsApp enquiries go to `+91 93630 10043`.
 
 ## Required GA4 dashboard settings (manual — not yet applied)
 
