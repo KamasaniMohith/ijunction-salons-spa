@@ -253,11 +253,32 @@ try {
         event: link.dataset.analyticsEvent
       })));
       const expectedPhones = [
-        { href: "tel:+919363010043", text: "+91 93630 10043", event: "click_call" },
         { href: "tel:+918035590539", text: "+91 80 3559 0539", event: "click_call" }
       ];
       assert.deepEqual(contactPhones, expectedPhones);
       assert.deepEqual(footerPhones, expectedPhones);
+      const heroCalls = await page.locator(".visit a[href^='tel:']").evaluateAll((links) => links.map((link) => ({
+        href: link.getAttribute("href"),
+        text: link.textContent.trim(),
+        event: link.dataset.analyticsEvent
+      })));
+      const whatsappContacts = await page.locator(".visit a[href^='https://wa.me/'], #contact .contact-details a[href^='https://wa.me/'], .quick-actions a[href^='https://wa.me/']").evaluateAll((links) => links.map((link) => ({
+        pathname: new URL(link.href).pathname,
+        text: link.textContent.trim(),
+        event: link.dataset.analyticsEvent
+      })));
+      assert.deepEqual(heroCalls, expectedPhones);
+      assert.deepEqual(whatsappContacts, [
+        { pathname: "/919363010043", text: "+91 93630 10043", event: "click_whatsapp" },
+        { pathname: "/919363010043", text: "+91 93630 10043", event: "click_whatsapp" },
+        { pathname: "/919363010043", text: "WhatsApp", event: "click_whatsapp" }
+      ]);
+      const fallbackContact = await page.locator("noscript").evaluate((fallback) => {
+        const markup = new DOMParser().parseFromString(fallback.textContent, "text/html");
+        const url = new URL(markup.querySelector("a").getAttribute("href"));
+        return { destination: url.origin + url.pathname, text: url.searchParams.get("text") };
+      });
+      assert.deepEqual(fallbackContact, { destination: "https://wa.me/919363010043", text: generalWhatsAppMessage });
       assert.deepEqual(await galleryPhotos.evaluateAll((photos) => Promise.all(photos.slice(2).map(async (photo) => {
         const image = photo.querySelector("img");
         const source = new Image();
@@ -349,12 +370,17 @@ try {
       for (const expected of ["I Junction Salons & Spa", "Serio Social", "+91 95199 42008", "+91 93630 10043", "+91 80 3559 0539", "Google Analytics", "Google Maps"]) {
         assert.ok(privacyText.includes(expected), `privacy.html missing ${expected}`);
       }
-      assert.equal(await page.locator('a[href^="tel:+919363010043"]').count(), 3);
-      assert.equal(await page.locator('a[href^="tel:+918035590539"]').count(), 2);
+      assert.equal(await page.locator('a[href="tel:+918035590539"]').count(), 3);
+      assert.equal(await page.locator('a[href="tel:+919363010043"]').count(), 0);
+      assert.deepEqual(await page.locator('main a[href="tel:+918035590539"]').allTextContents(), ["+91 80 3559 0539"]);
+      assert.deepEqual(await page.locator('main a[href^="https://wa.me/"]').allTextContents(), ["+91 93630 10043"]);
       assert.deepEqual(await page.locator('a[href^="https://wa.me/"]').evaluateAll((links) => links.map((link) => {
         const url = new URL(link.href);
         return { pathname: url.pathname, text: url.searchParams.get("text") };
-      })), [{ pathname: "/919363010043", text: generalWhatsAppMessage }]);
+      })), [
+        { pathname: "/919363010043", text: generalWhatsAppMessage },
+        { pathname: "/919363010043", text: generalWhatsAppMessage }
+      ]);
       for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
         await page.setViewportSize({ width, height });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `privacy.html ${width}x${height}: horizontal overflow`);
